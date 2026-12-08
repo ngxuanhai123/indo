@@ -18,31 +18,108 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <script src="./laterano-pwa.js" defer></script>
     <style>
-        body { text-align: center; }
+        body { text-align: left; }
+        .indo-top-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            margin-bottom: 28px;
+            align-items: stretch;
+        }
+        @media (min-width: 960px) {
+            .indo-top-grid {
+                grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+                gap: 24px;
+            }
+        }
         .indo-card {
             background: var(--color-surface, #ffffff);
             color: var(--color-ink, #1e1e1e);
             border: 2.5px solid var(--color-ink, #1e1e1e);
             border-radius: 24px;
             box-shadow: var(--shadow-hard, 4px 4px 0 0 #1e1e1e);
-            padding: 32px 24px;
-            max-width: 640px;
-            margin: 24px auto;
+            padding: 26px 24px;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
         }
-        .indo-card h1 { font-size: 1.5rem; font-weight: 800; color: var(--color-ink, #1e1e1e); margin: 0 0 10px; }
-        .indo-card p { color: var(--color-muted, #40484f); font-weight: 600; }
-        .indo-card hr { border: 0; border-top: 2px solid var(--color-surface3, #e4e2dd); margin: 18px 0; }
+        .indo-card h1, .indo-card h2 { font-size: 1.35rem; font-weight: 800; color: var(--color-ink, #1e1e1e); margin: 0 0 8px; }
+        .indo-card p { color: var(--color-muted, #40484f); font-weight: 600; margin: 0 0 10px; line-height: 1.5; }
+        .indo-card hr { border: 0; border-top: 2px solid var(--color-surface3, #e4e2dd); margin: 14px 0; }
         .indo-card code {
             display: inline-block;
             background: var(--color-yellow, #ffc72e);
             color: #1e1e1e;
             border: 2px solid var(--color-ink, #1e1e1e);
             border-radius: 12px;
-            padding: 8px 14px;
-            font-size: 0.98rem;
+            padding: 8px 12px;
+            font-size: 0.88rem;
             font-weight: 800;
             word-break: break-all;
         }
+        .indo-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            margin: 10px 0 16px;
+        }
+        .indo-topics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+        .indo-topic-card {
+            background: var(--color-surface, #ffffff);
+            color: var(--color-ink, #1e1e1e);
+            border: 2.5px solid var(--color-ink, #1e1e1e);
+            border-radius: 20px;
+            padding: 18px;
+            box-shadow: var(--shadow-hard-sm, 3px 3px 0 0 #1e1e1e);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+        .indo-topic-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: var(--shadow-hard, 4px 4px 0 0 #1e1e1e);
+        }
+        .indo-topic-title { font-weight: 800; font-size: 1rem; line-height: 1.35; }
+        .indo-topic-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; font-size: 0.78rem; font-weight: 700; color: var(--color-muted); }
+        .indo-word-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+        @media (min-width: 720px) {
+            .indo-word-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (min-width: 1080px) {
+            .indo-word-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        }
+        .indo-word-item {
+            background: var(--color-surface2, #efeee8);
+            border: 2px solid var(--color-ink, #1e1e1e);
+            border-radius: 14px;
+            padding: 12px 14px;
+        }
+        dialog#indoPreviewDialog {
+            width: min(1040px, calc(100vw - 24px));
+            max-height: 86dvh;
+            border: 2.5px solid var(--color-ink, #1e1e1e);
+            border-radius: 24px;
+            background: var(--color-surface, #ffffff);
+            color: var(--color-ink, #1e1e1e);
+            box-shadow: var(--shadow-hard-xl, 8px 8px 0 0 #1e1e1e);
+            padding: 0;
+            overflow: hidden;
+        }
+        dialog#indoPreviewDialog::backdrop { background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); }
+    </style>
     </style>
 
 <style id="hihi-global-nav-style">
@@ -1173,16 +1250,61 @@ body {
 
 
     <div class="phiquiz-main-container">
-      <div class="indo-card">
-        <h1>🎵 Kho Nhạc Đã Sẵn Sàng!</h1>
-        <p>Đây là website chứa nhạc của bạn.</p>
-        <hr>
-        <p>Để lấy link dán vào App, hãy dùng cấu trúc:</p>
-        <code>https://[Tên-miền-Pages]/tên-file.mp3</code>
-        <div style="margin-top: 20px; font-size: 0.85rem; color: var(--color-muted); font-weight: 600;">
-            Ví dụ: <i>https://my-music.pages.dev/piano01.mp3</i>
+      <div class="indo-top-grid">
+        <div class="indo-card">
+          <h2>🇮🇩 Thư Viện Từ Vựng Tiếng Indonesia</h2>
+          <p>Trọn bộ <strong id="indoTotalCount">21</strong> chủ đề từ vựng tiếng Indonesia (Kèm IPA, nghĩa tiếng Anh, tiếng Việt và câu ví dụ).</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:12px;">
+            <a href="https://ngxuanhai123.github.io/tuvung/" class="btn-phiquiz tone-cyan" style="text-decoration:none;">
+              <span class="msr">school</span>
+              <span>Học Flashcard trên Từ Vựng</span>
+            </a>
+            <div class="phiquiz-search-wrap" style="flex:1;min-width:210px;">
+              <span class="msr">search</span>
+              <input id="indoTopicFilter" type="search" class="phiquiz-search-input" placeholder="Tìm nhanh chủ đề Indonesia..." aria-label="Tìm chủ đề tiếng Indonesia">
+            </div>
+          </div>
+        </div>
+
+        <div class="indo-card">
+          <h1>🎵 Kho Nhạc Đã Sẵn Sàng!</h1>
+          <p>Trình phát nhạc Piano học tập &amp; đường dẫn nhúng file trực tiếp trên Pages:</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+            <select id="indoTrackSelect" aria-label="Chọn bản nhạc piano nền" style="flex:1;min-width:200px;padding:10px 12px;border-radius:12px;font-weight:700;font-size:0.86rem;">
+              <option value="Yiruma, (이루마) - Kiss the Rain.m4a">Yiruma - Kiss the Rain</option>
+              <option value="Yiruma, (이루마) - River Flows in You.m4a">Yiruma - River Flows in You</option>
+              <option value="Yiruma - May Be + Kiss The Rain + River Flows In You _ kiwa LIVE session.m4a">Yiruma LIVE Piano Medley</option>
+              <option value="Tháng Tư Là Lời Nói Dối Của Em (Hà Anh Tuấn) _ Alice Piano cover x Synthesia tutorial.m4a">Tháng Tư Là Lời Nói Dối Của Em (Piano)</option>
+              <option value="Vì Em Tất Cả (Mỹ Tâm) _ Alice Piano cover x Synthesia tutorial.m4a">Vì Em Tất Cả (Piano)</option>
+              <option value="Nhắm Mắt Thấy Mùa Hè (Nguyên Hà) _ Alice Piano Cover x Synthesia.m4a">Nhắm Mắt Thấy Mùa Hè (Piano)</option>
+              <option value="50 Năm Về Sau (五十年以后 - Fifty years later) _ Alice Piano cover x Synthesia tutorial.m4a">50 Năm Về Sau (Piano)</option>
+              <option value="Chẳng Phải Tình Đầu Sao Đau Đến Thế (MIN)_ Alice Piano cover x Synthesia tutorial.m4a">Chẳng Phải Tình Đầu Sao Đau Đến Thế (Piano)</option>
+            </select>
+            <button type="button" id="indoCopyTrackBtn" class="btn-phiquiz sm tone-yellow">Copy URL</button>
+          </div>
+          <audio id="indoAudioPlayer" controls preload="none" style="width:100%;margin-bottom:10px;"></audio>
+          <code>https://[Tên-miền-Pages]/tên-file.mp3</code>
         </div>
       </div>
+
+      <section aria-labelledby="indo-topics-heading">
+        <div class="indo-toolbar">
+          <h2 id="indo-topics-heading" style="margin:0;font-size:1.2rem;font-weight:800;">📚 Danh sách chủ đề Bahasa Indonesia</h2>
+          <span id="indoFilterStatus" style="font-size:0.85rem;font-weight:700;color:var(--color-muted);">Đang tải...</span>
+        </div>
+        <div id="indoTopicsGrid" class="indo-topics-grid"></div>
+      </section>
+
+      <dialog id="indoPreviewDialog" aria-labelledby="indoDialogTitle">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:2.5px solid var(--color-ink);background:var(--color-surface2);">
+          <div>
+            <h3 id="indoDialogTitle" style="margin:0;font-size:1.1rem;font-weight:800;">Chủ đề</h3>
+            <div id="indoDialogMeta" style="font-size:0.8rem;font-weight:700;color:var(--color-muted);"></div>
+          </div>
+          <button type="button" id="indoDialogClose" class="btn-phiquiz sm tone-surface" aria-label="Đóng xem trước">Đóng</button>
+        </div>
+        <div id="indoDialogBody" style="padding:18px 20px;overflow-y:auto;max-height:calc(86dvh - 80px);"></div>
+      </dialog>
       <footer class="hihi-site-footer">
         <span>&copy; 2025 Laterano Study. Được phát triển với</span>
         <span class="hihi-heart-icon" aria-label="trái tim" role="img">
@@ -1278,6 +1400,148 @@ document.addEventListener('keydown', function(e) {
   var saved = localStorage.getItem('hihi-theme') || 'light';
   localStorage.setItem('hihi-theme', saved);
   applyHiHiTheme(saved);
+})();
+
+(function() {
+  var gridEl = document.getElementById('indoTopicsGrid');
+  var statusEl = document.getElementById('indoFilterStatus');
+  var totalEl = document.getElementById('indoTotalCount');
+  var filterInput = document.getElementById('indoTopicFilter');
+  var dialogEl = document.getElementById('indoPreviewDialog');
+  var dialogTitle = document.getElementById('indoDialogTitle');
+  var dialogMeta = document.getElementById('indoDialogMeta');
+  var dialogBody = document.getElementById('indoDialogBody');
+  var dialogClose = document.getElementById('indoDialogClose');
+  var trackSelect = document.getElementById('indoTrackSelect');
+  var audioEl = document.getElementById('indoAudioPlayer');
+  var copyBtn = document.getElementById('indoCopyTrackBtn');
+  var allTopics = [];
+
+  if (trackSelect && audioEl) {
+    var syncAudio = function() {
+      audioEl.src = './' + encodeURIComponent(trackSelect.value);
+    };
+    syncAudio();
+    trackSelect.addEventListener('change', function() {
+      syncAudio();
+      audioEl.play().catch(function() {});
+    });
+  }
+
+  if (copyBtn && trackSelect) {
+    copyBtn.addEventListener('click', function() {
+      var fullUrl = new URL('./' + encodeURIComponent(trackSelect.value), window.location.href).href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullUrl).then(function() {
+          copyBtn.textContent = 'Đã copy!';
+          setTimeout(function() { copyBtn.textContent = 'Copy URL'; }, 1600);
+        }).catch(function() {});
+      }
+    });
+  }
+
+  if (dialogClose && dialogEl) {
+    dialogClose.addEventListener('click', function() { dialogEl.close(); });
+    dialogEl.addEventListener('click', function(ev) {
+      if (ev.target === dialogEl) dialogEl.close();
+    });
+  }
+
+  function renderTopics(filterText) {
+    if (!gridEl) return;
+    var q = (filterText || '').trim().toLowerCase();
+    var items = q ? allTopics.filter(function(t) {
+      return String(t.name || '').toLowerCase().includes(q) || String(t.file || '').toLowerCase().includes(q);
+    }) : allTopics;
+    gridEl.textContent = '';
+    if (statusEl) statusEl.textContent = items.length + ' / ' + allTopics.length + ' chủ đề';
+    if (!items.length) {
+      var empty = document.createElement('div');
+      empty.style.cssText = 'grid-column:1/-1;padding:24px;text-align:center;font-weight:700;color:var(--color-muted);';
+      empty.textContent = 'Không tìm thấy chủ đề phù hợp.';
+      gridEl.appendChild(empty);
+      return;
+    }
+    items.forEach(function(topic, idx) {
+      var card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'indo-topic-card';
+
+      var badge = document.createElement('span');
+      badge.className = 'phiquiz-badge-code badge-red';
+      badge.style.alignSelf = 'flex-start';
+      badge.textContent = 'CHỦ ĐỀ ' + (idx + 1);
+
+      var title = document.createElement('div');
+      title.className = 'indo-topic-title';
+      title.textContent = topic.name || topic.file || 'Chủ đề';
+
+      var meta = document.createElement('div');
+      meta.className = 'indo-topic-meta';
+      var countSpan = document.createElement('span');
+      countSpan.textContent = (topic.wordCount || 0) + ' từ vựng';
+      var ctaSpan = document.createElement('span');
+      ctaSpan.textContent = 'Xem chi tiết →';
+      meta.append(countSpan, ctaSpan);
+
+      card.append(badge, title, meta);
+      card.addEventListener('click', function() { openTopicPreview(topic); });
+      gridEl.appendChild(card);
+    });
+  }
+
+  async function openTopicPreview(topic) {
+    if (!dialogEl || !dialogTitle || !dialogMeta || !dialogBody) return;
+    dialogTitle.textContent = topic.name || 'Chi tiết chủ đề';
+    dialogMeta.textContent = (topic.wordCount || 0) + ' từ · ' + (topic.file || '');
+    dialogBody.textContent = 'Đang tải danh sách từ...';
+    if (typeof dialogEl.showModal === 'function') dialogEl.showModal();
+    try {
+      var res = await fetch('./' + encodeURIComponent(topic.file));
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var json = await res.json();
+      var words = Array.isArray(json.words) ? json.words : (Array.isArray(json) ? json : []);
+      dialogBody.textContent = '';
+      var wrap = document.createElement('div');
+      wrap.className = 'indo-word-grid';
+      words.forEach(function(w) {
+        var box = document.createElement('div');
+        box.className = 'indo-word-item';
+        var wordEl = document.createElement('div');
+        wordEl.style.cssText = 'font-weight:800;font-size:1rem;margin-bottom:4px;';
+        wordEl.textContent = w.english || w.word || '';
+        var ipaEl = document.createElement('div');
+        ipaEl.style.cssText = 'font-size:0.78rem;color:var(--color-muted);margin-bottom:4px;';
+        ipaEl.textContent = w.ipa || '';
+        var viEl = document.createElement('div');
+        viEl.style.cssText = 'font-weight:700;color:var(--color-cyan-deep,#0e9f9b);margin-bottom:4px;';
+        viEl.textContent = w.vietnamese || w.meaning || '';
+        var exEl = document.createElement('div');
+        exEl.style.cssText = 'font-size:0.78rem;font-style:italic;color:var(--color-muted);';
+        exEl.textContent = w.example || '';
+        box.append(wordEl, ipaEl, viEl, exEl);
+        wrap.appendChild(box);
+      });
+      dialogBody.appendChild(wrap);
+    } catch (err) {
+      dialogBody.textContent = 'Không thể tải tệp từ vựng (' + (err && err.message ? err.message : 'lỗi mạng') + ').';
+    }
+  }
+
+  if (filterInput) {
+    filterInput.addEventListener('input', function() { renderTopics(filterInput.value); });
+  }
+
+  fetch('./vocab_manifest.json')
+    .then(function(r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+    .then(function(data) {
+      allTopics = Array.isArray(data && data.topics) ? data.topics : [];
+      if (totalEl && allTopics.length) totalEl.textContent = String(allTopics.length);
+      renderTopics('');
+    })
+    .catch(function() {
+      if (statusEl) statusEl.textContent = 'Không tải được danh sách chủ đề';
+    });
 })();
 </script>
 <script type="module">
